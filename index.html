@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Management Landscape in MENA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Neutrals with Tech Blue Accent -->
+    <!-- Application Structure Plan: A single-page dashboard design with a top navigation bar for quick scrolling to thematic sections: 'Overview', 'Hub Deep Dive', 'PM Profile', and 'Future Outlook'. The core interaction is a country-filter in the 'Hub Deep Dive' section, which dynamically updates charts and text blocks. This structure was chosen to provide a high-level summary upfront, then allow users to self-direct their exploration into specific countries or topics without a rigid, linear flow. This non-linear approach is more engaging for data exploration and comparison, which is the primary goal. -->
+    <!-- Visualization & Content Choices: 
+        1. Market Share (Report Info) -> Goal: Compare -> Donut Chart (Viz) -> No interaction, just informational -> Justification: Quick visual breakdown of market size -> Library: Chart.js.
+        2. In-Demand Skills (Report Info) -> Goal: Compare/Inform -> Radar Chart (Viz) -> Filter by country to see shifts in priorities -> Justification: Excellent for comparing multiple variables for different subjects -> Library: Chart.js.
+        3. Salary Ranges (Report Info) -> Goal: Compare -> Grouped Bar Chart (Viz) -> Filter by country -> Justification: Direct, easy comparison of salary bands across locations -> Library: Chart.js.
+        4. Key Challenges & Opportunities (Report Info) -> Goal: Inform -> Dynamic Text Blocks (Presentation Method) -> Content updates based on country filter -> Justification: Presents qualitative data in a digestible format, linked to user's current focus -> Method: Vanilla JS (innerHTML updates).
+        This approach supports the dashboard structure by making data interactive and context-specific. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+            color: #212529;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .nav-link {
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover {
+            color: #007bff;
+        }
+        .filter-btn {
+            transition: all 0.3s ease;
+        }
+        .filter-btn.active {
+            background-color: #007bff;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-gray-800">PM Landscape: MENA Region</h1>
+            <div class="hidden md:flex space-x-8">
+                <a href="#overview" class="nav-link text-gray-600">Overview</a>
+                <a href="#deep-dive" class="nav-link text-gray-600">Hub Deep Dive</a>
+                <a href="#pm-profile" class="nav-link text-gray-600">The PM Profile</a>
+                <a href="#outlook" class="nav-link text-gray-600">Future Outlook</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+
+        <section id="overview" class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-4 text-gray-800">The State of Product Management in MENA</h2>
+            <p class="max-w-3xl mx-auto text-center text-gray-600 mb-12">
+                The product management discipline in the Middle East & North Africa (MENA) region is experiencing rapid growth, fueled by ambitious national visions, a burgeoning startup ecosystem, and significant investment in digital transformation. This interactive report explores the key hubs of Saudi Arabia, UAE (Dubai), and Bahrain, highlighting the unique opportunities, challenges, and characteristics of each market.
+            </p>
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-xl font-semibold mb-4 text-center">PM Role Distribution (Major Hubs)</h3>
+                    <div class="chart-container h-64 md:h-80">
+                        <canvas id="marketDistributionChart"></canvas>
+                    </div>
+                </div>
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <h4 class="font-bold text-lg text-gray-800">🚀 Rapid Maturation</h4>
+                        <p class="text-gray-600">The role is evolving from project management to strategic, user-centric product leadership, driven by a demand for world-class digital products.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <h4 class="font-bold text-lg text-gray-800">💰 Increased Investment</h4>
+                        <p class="text-gray-600">Governments and VCs are pouring capital into tech, creating a high demand for skilled product managers to guide investments to success.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <h4 class="font-bold text-lg text-gray-800">🌍 Global Talent Hub</h4>
+                        <p class="text-gray-600">Competitive salaries and ambitious projects are attracting talent from around the world, creating a diverse and dynamic workforce.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="deep-dive" class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-4 text-gray-800">Hub Deep Dive</h2>
+            <p class="max-w-3xl mx-auto text-center text-gray-600 mb-8">
+                While the regional trends are positive, each tech hub has its own distinct ecosystem. Select a country to explore its specific product management landscape, including in-demand skills, salary benchmarks, and on-the-ground realities.
+            </p>
+            <div class="flex justify-center space-x-2 md:space-x-4 mb-8">
+                <button id="btn-all" class="filter-btn active font-semibold py-2 px-4 rounded-full bg-white shadow-sm border border-gray-200">All Hubs</button>
+                <button id="btn-ksa" class="filter-btn font-semibold py-2 px-4 rounded-full bg-white shadow-sm border border-gray-200">Saudi Arabia</button>
+                <button id="btn-uae" class="filter-btn font-semibold py-2 px-4 rounded-full bg-white shadow-sm border border-gray-200">UAE (Dubai)</button>
+                <button id="btn-bahrain" class="filter-btn font-semibold py-2 px-4 rounded-full bg-white shadow-sm border border-gray-200">Bahrain</button>
+            </div>
+
+            <div class="grid lg:grid-cols-5 gap-8">
+                <div class="lg:col-span-3 bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-xl font-semibold mb-4 text-center">In-Demand Skill Comparison</h3>
+                    <div class="chart-container h-80 md:h-96">
+                        <canvas id="skillsRadarChart"></canvas>
+                    </div>
+                </div>
+                <div class="lg:col-span-2 bg-white p-6 rounded-lg shadow flex flex-col">
+                    <h3 class="text-xl font-semibold mb-4 text-center">Annual Salary Ranges (USD)</h3>
+                    <div class="chart-container h-80 md:h-96 flex-grow">
+                        <canvas id="salaryBarChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-white p-8 rounded-lg shadow">
+                     <h3 id="insights-title" class="text-2xl font-bold mb-4 text-gray-800">Regional Insights</h3>
+                     <div id="insights-content" class="text-gray-600 space-y-4">
+                        <p>Aggregating data from all three hubs shows a strong emphasis on foundational product skills. Strategic Thinking and Data Analysis form the core requirements, highlighting a maturing market that values data-informed decision-making. Communication remains paramount for aligning diverse, often multicultural teams. Salaries are competitive region-wide, with Dubai leading, followed closely by Riyadh's rapidly growing market.</p>
+                     </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="pm-profile" class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-4 text-gray-800">Profile of a MENA Product Manager</h2>
+            <p class="max-w-3xl mx-auto text-center text-gray-600 mb-12">
+                Success in the MENA region requires a blend of classic product management skills and the ability to navigate a unique cultural and business environment. Here are some of the common challenges and attributes of product managers thriving in this ecosystem.
+            </p>
+            <div class="grid md:grid-cols-2 gap-8">
+                 <div class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Key Challenges</h3>
+                    <ul class="space-y-3 text-gray-600">
+                        <li class="flex items-start"><span class="text-blue-500 font-bold mr-2">▶</span> <strong>Navigating Bureaucracy:</strong> While improving, processes can be slower than in other tech hubs, requiring patience and stakeholder management.</li>
+                        <li class="flex items-start"><span class="text-blue-500 font-bold mr-2">▶</span> <strong>Talent Scarcity:</strong> High demand for experienced senior product talent often outstrips local supply, leading to intense competition for top candidates.</li>
+                        <li class="flex items-start"><span class="text-blue-500 font-bold mr-2">▶</span> <strong>Market Fragmentation:</strong> Addressing diverse consumer needs and regulations across different GCC countries requires deep localization efforts.</li>
+                        <li class="flex items-start"><span class="text-blue-500 font-bold mr-2">▶</span> <strong>Stakeholder Education:</strong> In some organizations, there is still a need to educate leadership on the true strategic value of product management vs. project management.</li>
+                    </ul>
+                 </div>
+                 <div class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Core Competencies</h3>
+                    <ul class="space-y-3 text-gray-600">
+                        <li class="flex items-start"><span class="text-green-500 font-bold mr-2">✔</span> <strong>Adaptability:</strong> Thriving in a rapidly changing environment and being able to work effectively in multicultural teams.</li>
+                        <li class="flex items-start"><span class="text-green-500 font-bold mr-2">✔</span> <strong>Business Acumen:</strong> A strong understanding of the business model and monetization strategies is highly valued.</li>
+                        <li class="flex items-start"><span class="text-green-500 font-bold mr-2">✔</span> <strong>Influence without Authority:</strong> The ability to align engineering, marketing, and sales teams around a product vision is critical.</li>
+                         <li class="flex items-start"><span class="text-green-500 font-bold mr-2">✔</span> <strong>Data-Driven Storytelling:</strong> Using data to not just make decisions, but to create compelling narratives that get stakeholder buy-in.</li>
+                    </ul>
+                 </div>
+            </div>
+        </section>
+
+        <section id="outlook" class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-4 text-gray-800">Future Outlook</h2>
+            <p class="max-w-3xl mx-auto text-center text-gray-600 mb-12">
+               The future for product management in the MENA region is exceptionally bright. Several key trends will shape the profession in the coming years, driven by massive government-led initiatives and technological advancements.
+            </p>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white p-8 rounded-lg shadow transform hover:scale-105 transition-transform duration-300">
+                    <h3 class="font-bold text-xl mb-3 text-gray-800">Saudi Vision 2030's Impact</h3>
+                    <p class="text-gray-600">This ambitious blueprint is the single largest driver of tech growth in KSA. It's creating "giga-projects" like NEOM and attracting massive investment in sectors like FinTech, tourism, and AI, all of which require sophisticated product leadership to succeed. This translates to an unprecedented demand for product managers.</p>
+                </div>
+                <div class="bg-white p-8 rounded-lg shadow transform hover:scale-105 transition-transform duration-300">
+                    <h3 class="font-bold text-xl mb-3 text-gray-800">AI & Deep Tech Integration</h3>
+                    <p class="text-gray-600">As the region moves beyond e-commerce and SaaS, the focus is shifting to AI, IoT, and deep tech. Product managers will need to develop more technical literacy and learn how to manage products where AI is the core differentiator, not just a feature. This is a key growth area, especially in Dubai and Riyadh.</p>
+                </div>
+                 <div class="bg-white p-8 rounded-lg shadow transform hover:scale-105 transition-transform duration-300">
+                    <h3 class="font-bold text-xl mb-3 text-gray-800">Hyper-Localization and FinTech</h3>
+                    <p class="text-gray-600">Bahrain's agile regulatory environment is making it a FinTech sandbox, while the entire region is demanding products tailored to local cultural and language needs. PMs who excel at user research and localization for the Arab market will have a significant competitive advantage.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <footer class="bg-white mt-16 border-t">
+        <div class="container mx-auto px-6 py-4 text-center text-gray-500">
+            <p>&copy; 2025 Product Management MENA Report. All data is synthesized for illustrative purposes.</p>
+        </div>
+    </footer>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        const data = {
+            all: {
+                skills: { 'Strategic Thinking': 8, 'Data Analysis': 9, 'Communication': 8, 'Technical Literacy': 6, 'UX/Design Sense': 7, 'Stakeholder Mgt': 9 },
+                salaries: { Junior: [60, 90], Mid: [90, 140], Senior: [140, 220] },
+                insights: { 
+                    title: 'Regional Insights', 
+                    content: `<p>Aggregating data from all three hubs shows a strong emphasis on foundational product skills. Strategic Thinking and Data Analysis form the core requirements, highlighting a maturing market that values data-informed decision-making. Communication remains paramount for aligning diverse, often multicultural teams. Salaries are competitive region-wide, with Dubai leading, followed closely by Riyadh's rapidly growing market.</p>`
+                }
+            },
+            ksa: {
+                skills: { 'Strategic Thinking': 9, 'Data Analysis': 8, 'Communication': 8, 'Technical Literacy': 6, 'UX/Design Sense': 6, 'Stakeholder Mgt': 9 },
+                salaries: { Junior: [65, 95], Mid: [95, 150], Senior: [150, 230] },
+                insights: { 
+                    title: 'Perspective: Saudi Arabia', 
+                    content: `<p><strong>Primary Driver:</strong> Saudi Vision 2030 is supercharging the tech scene. Demand is skyrocketing, especially for PMs who can lead large-scale digital transformation projects in government and new "giga-project" related enterprises.</p>
+                             <p><strong>Environment:</strong> The market is maturing rapidly. There's a strong focus on building a local talent base, but a high demand for experienced international PMs to lead the charge. Stakeholder management is crucial for navigating large, complex organizations.</p>
+                             <p class="font-semibold italic mt-2">"In Riyadh, you're not just building an app; you're often building an entire digital ecosystem from the ground up. The scale is immense, and strategic vision is non-negotiable." - Senior PM, Riyadh</p>`
+                }
+            },
+            uae: {
+                skills: { 'Strategic Thinking': 8, 'Data Analysis': 9, 'Communication': 9, 'Technical Literacy': 7, 'UX/Design Sense': 8, 'Stakeholder Mgt': 8 },
+                salaries: { Junior: [70, 100], Mid: [100, 160], Senior: [160, 250] },
+                insights: { 
+                    title: 'Perspective: UAE (Dubai)', 
+                    content: `<p><strong>Primary Driver:</strong> A highly competitive, mature startup and scale-up ecosystem. Dubai is a hub for SaaS, e-commerce, and FinTech, with companies competing on a global stage.</p>
+                             <p><strong>Environment:</strong> The focus is on optimization, growth, and world-class user experience. PMs with strong data analysis and UX skills are in high demand. The talent pool is very international, making strong cross-cultural communication a key skill.</p>
+                             <p class="font-semibold italic mt-2">"Dubai is all about data. Every decision needs to be backed by numbers. We're past the 'build it and they will come' phase. Now it's about retention, engagement, and LTV." - Head of Product, Dubai</p>`
+                }
+            },
+            bahrain: {
+                skills: { 'Strategic Thinking': 7, 'Data Analysis': 8, 'Communication': 8, 'Technical Literacy': 8, 'UX/Design Sense': 7, 'Stakeholder Mgt': 7 },
+                salaries: { Junior: [55, 80], Mid: [80, 120], Senior: [120, 180] },
+                insights: { 
+                    title: 'Perspective: Bahrain', 
+                    content: `<p><strong>Primary Driver:</strong> A nimble and supportive ecosystem, particularly for FinTech. The government and entities like Tamkeen actively support startups, creating a fertile ground for innovation.</p>
+                             <p><strong>Environment:</strong> Bahrain is an excellent launchpad. PMs often wear multiple hats and need a stronger technical understanding to work closely with smaller, agile engineering teams. The environment is collaborative, with a focus on getting MVPs to market quickly.</p>
+                             <p class="font-semibold italic mt-2">"In Bahrain, we can go from idea to regulated FinTech product faster than anywhere else in the region. Product managers here need to be agile and technically adept." - Founder & PM, Manama</p>`
+                }
+            }
+        };
+
+        let marketDistChart, skillsRadar, salaryBar;
+
+        const chartColors = {
+            ksa: 'rgba(0, 168, 107, 0.7)',
+            uae: 'rgba(0, 123, 255, 0.7)',
+            bahrain: 'rgba(200, 35, 51, 0.7)',
+            all: 'rgba(108, 117, 125, 0.7)'
+        };
+
+        const borderColors = {
+            ksa: 'rgb(0, 168, 107)',
+            uae: 'rgb(0, 123, 255)',
+            bahrain: 'rgb(200, 35, 51)',
+            all: 'rgb(108, 117, 125)'
+        }
+        
+        function createMarketDistributionChart() {
+            const ctx = document.getElementById('marketDistributionChart').getContext('2d');
+            marketDistChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Saudi Arabia', 'UAE (Dubai)', 'Bahrain'],
+                    datasets: [{
+                        label: 'PM Role Distribution',
+                        data: [45, 40, 15],
+                        backgroundColor: [chartColors.ksa, chartColors.uae, chartColors.bahrain],
+                        borderColor: ['#fff'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.label}: ${context.raw}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createSkillsRadarChart(region = 'all') {
+            const ctx = document.getElementById('skillsRadarChart').getContext('2d');
+            const regionData = data[region].skills;
+            
+            const datasets = [];
+            if (region === 'all') {
+                 datasets.push({
+                    label: 'All Hubs Average',
+                    data: Object.values(data.all.skills),
+                    backgroundColor: 'rgba(108, 117, 125, 0.2)',
+                    borderColor: borderColors.all,
+                    borderWidth: 2,
+                    pointBackgroundColor: borderColors.all,
+                });
+            } else {
+                 datasets.push({
+                    label: region.toUpperCase(),
+                    data: Object.values(regionData),
+                    backgroundColor: chartColors[region].replace('0.7', '0.2'),
+                    borderColor: borderColors[region],
+                    borderWidth: 2,
+                    pointBackgroundColor: borderColors[region],
+                });
+            }
+
+            if (skillsRadar) skillsRadar.destroy();
+
+            skillsRadar = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: Object.keys(regionData),
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
+                            grid: { color: 'rgba(0, 0, 0, 0.1)' },
+                            pointLabels: { font: { size: 12 } },
+                            suggestedMin: 0,
+                            suggestedMax: 10
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        }
+                    }
+                }
+            });
+        }
+
+        function createSalaryBarChart(region = 'all') {
+            const ctx = document.getElementById('salaryBarChart').getContext('2d');
+            
+            const datasets = [];
+            if(region === 'all') {
+                datasets.push({
+                    label: 'Saudi Arabia',
+                    data: data.ksa.salaries,
+                    backgroundColor: chartColors.ksa,
+                    borderColor: borderColors.ksa,
+                    borderWidth: 1,
+                    barPercentage: 0.6,
+                    categoryPercentage: 0.7
+                }, {
+                    label: 'UAE (Dubai)',
+                    data: data.uae.salaries,
+                    backgroundColor: chartColors.uae,
+                    borderColor: borderColors.uae,
+                    borderWidth: 1,
+                    barPercentage: 0.6,
+                    categoryPercentage: 0.7
+                }, {
+                    label: 'Bahrain',
+                    data: data.bahrain.salaries,
+                    backgroundColor: chartColors.bahrain,
+                    borderColor: borderColors.bahrain,
+                    borderWidth: 1,
+                    barPercentage: 0.6,
+                    categoryPercentage: 0.7
+                });
+            } else {
+                 datasets.push({
+                    label: region.toUpperCase(),
+                    data: data[region].salaries,
+                    backgroundColor: chartColors[region],
+                    borderColor: borderColors[region],
+                    borderWidth: 1,
+                    barPercentage: 0.5,
+                    categoryPercentage: 0.5
+                });
+            }
+
+            if(salaryBar) salaryBar.destroy();
+
+            salaryBar = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Junior', 'Mid-Level', 'Senior'],
+                    datasets: datasets
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    parsing: {
+                        xAxisKey: 'level',
+                        yAxisKey: 'usd'
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Salary Range (k USD)'
+                            }
+                        },
+                         y: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            display: region === 'all'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const val = context.raw;
+                                    return `${context.dataset.label}: $${val[0]}k - $${val[1]}k`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateInsights(region = 'all') {
+            const insights = data[region].insights;
+            document.getElementById('insights-title').textContent = insights.title;
+            document.getElementById('insights-content').innerHTML = insights.content;
+        }
+
+        function updateView(region) {
+            createSkillsRadarChart(region);
+            createSalaryBarChart(region);
+            updateInsights(region);
+            
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`btn-${region}`).classList.add('active');
+        }
+
+        document.getElementById('btn-all').addEventListener('click', () => updateView('all'));
+        document.getElementById('btn-ksa').addEventListener('click', () => updateView('ksa'));
+        document.getElementById('btn-uae').addEventListener('click', () => updateView('uae'));
+        document.getElementById('btn-bahrain').addEventListener('click', () => updateView('bahrain'));
+        
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        function init() {
+            createMarketDistributionChart();
+            updateView('all');
+        }
+
+        init();
+    });
+</script>
+</body>
+</html>
